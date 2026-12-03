@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Special Surprise For You!</title>
+  
+  <!-- Google Fonts (Only External Dependency) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Great+Vibes&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,700;1,700&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & THEME PALETTE
+       ========================================================================== */
+    :root {
+      --tomato-red: #e63946;
+      --deep-red: #b5172c;
+      --dark-red: #780000;
+      --orange-accent: #f77f00;
+      --cream-bg: #fffdf7;
+      --cream-card: #fffaf0;
+      --soft-pink: #ffb3c1;
+      --hot-pink: #ff4d6d;
+      --ink-color: #2b1919;
+      --shadow-soft: 0 12px 28px rgba(181, 23, 44, 0.18);
+      --font-display: 'Chewy', cursive;
+      --font-hand: 'Patrick Hand', cursive;
+      --font-serif: 'Playfair Display', serif;
+      --font-script: 'Great Vibes', cursive;
+      --font-typewriter: 'Special Elite', monospace;
+    }
+
+    /* ==========================================================================
+       RESET & GINGHAM BACKGROUND
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-hand);
+      color: var(--ink-color);
+      min-height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* Classic Red-and-White Gingham Pattern via CSS Gradients */
+      background-color: #ffffff;
+      background-image: 
+        linear-gradient(90deg, rgba(230, 57, 70, 0.25) 50%, transparent 50%),
+        linear-gradient(rgba(230, 57, 70, 0.25) 50%, transparent 50%);
+      background-size: 44px 44px;
+    }
+
+    /* Confetti Overlay Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ==========================================================================
+       SCENE MANAGEMENT & TRANSITIONS
+       ========================================================================== */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px) scale(0.96);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.45s;
+      z-index: 1;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      z-index: 10;
+    }
+
+    /* ==========================================================================
+       WOBBLY PAPER CUTOUT CARD CONTAINER
+       ========================================================================== */
+    .paper-card {
+      position: relative;
+      background: var(--cream-card);
+      width: 100%;
+      max-width: 520px;
+      max-height: 88dvh;
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      /* Hand-drawn wobbly border effect */
+      border: 4px solid var(--tomato-red);
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      box-shadow: 
+        0 0 0 6px var(--cream-card),
+        0 0 0 9px rgba(230, 57, 70, 0.35),
+        var(--shadow-soft);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       TYPOGRAPHY & CURVED ARC HEADINGS
+       ========================================================================== */
+    .arc-svg {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      overflow: visible;
+      margin-bottom: 4px;
+    }
+
+    .arc-text {
+      font-family: var(--font-display);
+      font-size: 27px;
+      fill: var(--tomato-red);
+      letter-spacing: 1px;
+      filter: drop-shadow(2px 2px 0px rgba(255, 179, 193, 0.8));
+    }
+
+    .arc-text-angry {
+      font-size: 32px;
+      fill: var(--deep-red);
+    }
+
+    .subtitle {
+      font-size: 1.45rem;
+      color: var(--ink-color);
+      margin: 8px 0 18px;
+      line-height: 1.3;
+    }
+
+    /* ==========================================================================
+       GLOSSY RED PILL BUTTONS & WIGGLE ANIMATIONS
+       ========================================================================== */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+      min-height: 56px;
+    }
+
+    .pill-btn {
+      position: relative;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      color: #fff;
+      background: linear-gradient(180deg, #ff5e6c 0%, var(--tomato-red) 55%, var(--deep-red) 100%);
+      border: 3px solid var(--dark-red);
+      border-radius: 999px;
+      padding: 11px 30px;
+      cursor: pointer;
+      box-shadow: 
+        inset 0 3px 4px rgba(255, 255, 255, 0.55),
+        0 5px 0 var(--dark-red),
+        0 8px 15px rgba(120, 0, 0, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    /* Glossy top highlight pill */
+    .pill-btn::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 16%;
+      width: 68%;
+      height: 32%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0.05));
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .pill-btn:hover {
+      animation: wiggle 0.45s ease-in-out infinite;
+    }
+
+    .pill-btn:active {
+      transform: translateY(4px);
+      box-shadow: 
+        inset 0 2px 3px rgba(255, 255, 255, 0.4),
+        0 1px 0 var(--dark-red);
+    }
+
+    .pill-btn.secondary {
+      background: linear-gradient(180deg, #ff9ebb 0%, var(--hot-pink) 60%, #c9184a 100%);
+    }
+
+    /* Next Arrow Button ">" */
+    .next-arrow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      color: #fff;
+      background: linear-gradient(180deg, #ff5e6c, var(--tomato-red));
+      border: 3px solid var(--dark-red);
+      border-radius: 50%;
+      box-shadow: 0 4px 0 var(--dark-red), 0 6px 12px rgba(0,0,0,0.18);
+      cursor: pointer;
+      margin-top: 14px;
+      transition: transform 0.2s, opacity 0.3s;
+    }
+
+    .next-arrow-btn:hover {
+      animation: wiggle 0.45s ease-in-out infinite;
+    }
+
+    .next-arrow-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.6);
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg) scale(1.04); }
+      25% { transform: rotate(-4deg) scale(1.06); }
+      75% { transform: rotate(4deg) scale(1.06); }
+    }
+
+    /* ==========================================================================
+       CHARACTER PLACEHOLDER BOXES
+       ========================================================================== */
+    .char-placeholder {
+      width: 155px;
+      height: 155px;
+      margin: 8px auto 12px;
+      background: #fff0f3;
+      border: 3px dashed var(--tomato-red);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      color: var(--deep-red);
+      font-size: 0.95rem;
+      line-height: 1.2;
+      position: relative;
+      box-shadow: inset 0 0 12px rgba(255, 179, 193, 0.5);
+    }
+    
+
+    .char-placeholder .emoji-art {
+      font-size: 3.2rem;
+      margin-bottom: 4px;
+    }
+
+    .char-placeholder small {
+      font-size: 0.75rem;
+      opacity: 0.8;
+      font-family: sans-serif;
+    }
+
+    .dramatic-bounce {
+      animation: dramaticBounce 0.65s cubic-bezier(0.28, 0.84, 0.42, 1) infinite alternate;
+    }
+
+    @keyframes dramaticBounce {
+      0% { transform: translateY(0) scale(1.05, 0.95); }
+      100% { transform: translateY(-16px) scale(0.95, 1.06); }
+    }
+
+    /* ==========================================================================
+       SCENE 4: GIFT PICKER
+       ========================================================================== */
+    .gifts-grid {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .gift-box-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      transition: transform 0.25s ease;
+      position: relative;
+    }
+
+    .gift-box-btn:not(.opened):hover {
+      animation: wiggle 0.4s ease-in-out infinite;
+    }
+
+    .gift-box-btn .gift-lid {
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s;
+      transform-origin: center bottom;
+    }
+
+    .gift-box-btn.opened .gift-lid {
+      transform: translateY(-28px) rotate(-18deg) scale(0.9);
+      opacity: 0.35;
+    }
+
+    .gift-box-btn.opened {
+      filter: saturate(0.75);
+    }
+
+    /* Gift Message Modal Popup */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(60, 10, 20, 0.6);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      background: var(--cream-card);
+      border: 4px solid var(--tomato-red);
+      border-radius: 24px;
+      padding: 26px 22px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.3);
+      transform: scale(0.85);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-card p {
+      font-size: 1.35rem;
+      margin: 14px 0 20px;
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       SCENE 5: HAPPY BIRTHDAY POSTER
+       ========================================================================== */
+    .hbd-card {
+      max-width: 660px;
+      border: 12px solid transparent;
+      border-image: repeating-linear-gradient(
+        45deg,
+        var(--tomato-red) 0,
+        var(--tomato-red) 12px,
+        #fff 12px,
+        #fff 24px
+      ) 12;
+      border-radius: 22px;
+      background: var(--cream-card);
+      padding: 28px 26px;
+      overflow: hidden;
+    }
+
+    .orange-blob {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      background: var(--orange-accent);
+      opacity: 0.9;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .blob-tl {
+      top: -55px;
+      left: -55px;
+      border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+    }
+
+    .blob-br {
+      bottom: -55px;
+      right: -55px;
+      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    }
+
+    /* Split Side-by-Side Layout (Text on Left, Polaroid on Right) */
+    .hbd-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      width: 100%;
+    }
+
+    .hbd-left {
+      flex: 1.15;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .hbd-right {
+      flex: 0.85;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .hbd-serif {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--deep-red);
+      margin-bottom: -10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hbd-script {
+      font-family: var(--font-script);
+      font-size: 4.3rem;
+      color: var(--tomato-red);
+      line-height: 0.95;
+      text-shadow: 2px 3px 0px rgba(255, 179, 193, 0.9);
+      margin: 4px 0 8px;
+    }
+
+    .hbd-wish-sub {
+      font-size: 1.05rem;
+      line-height: 1.35;
+      color: var(--ink-color);
+      max-width: 280px;
+      margin-bottom: 10px;
+    }
+
+    .ribbon-banner {
+      background: var(--tomato-red);
+      color: #fff;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      padding: 6px 32px;
+      margin: 4px 0 6px;
+      position: relative;
+      box-shadow: 0 4px 8px rgba(181, 23, 44, 0.25);
+      clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+    }
+
+    /* Red Polaroid Frame with Paperclip */
+    .polaroid-hero {
+      position: relative;
+      background: var(--deep-red);
+      padding: 12px 12px 34px;
+      border-radius: 4px;
+      box-shadow: 0 10px 22px rgba(120, 0, 0, 0.25);
+      transform: rotate(2deg);
+      width: 195px;
+      margin: 0 auto;
+    }
+
+    .polaroid-hero img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      display: block;
+      background: #ffe5ec;
+      border: 2px solid #fffdf7;
+    }
+
+    .paperclip-svg {
+      position: absolute;
+      top: -18px;
+      right: 16px;
+      width: 30px;
+      height: 52px;
+      transform: rotate(8deg);
+      z-index: 5;
+    }
+
+    .hbd-sticker-corner {
+      position: absolute;
+      bottom: -14px;
+      right: -12px;
+      font-size: 2.3rem;
+      transform: rotate(-8deg);
+      z-index: 6;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.18));
+    }
+
+    /* Heart "CLICK ME" Button */
+    .heart-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-top: 12px;
+      transition: transform 0.2s;
+    }
+
+    .heart-btn:hover {
+      animation: heartbeat 0.8s infinite;
+    }
+
+    .heart-btn span {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      line-height: 1.05;
+      text-align: center;
+      pointer-events: none;
+      width: 60px;
+    }
+
+    /* Stack neatly on very narrow phone screens while keeping side-by-side on wider screens */
+    @media (max-width: 540px) {
+      .hbd-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 14px;
+      }
+      .hbd-left {
+        align-items: center;
+        text-align: center;
+      }
+      .hbd-script {
+        font-size: 3.5rem;
+      }
+      .polaroid-hero {
+        width: 175px;
+      }
+      .polaroid-hero img {
+        height: 145px;
+      }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.14); }
+      50% { transform: scale(1.04); }
+      75% { transform: scale(1.16); }
+    }
+
+    /* ==========================================================================
+       SCENE 6: MAKE A WISH & CAKE WITH CANDLES
+       ========================================================================== */
+    .cake-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .doodle-love {
+      position: absolute;
+      left: 6px;
+      top: 10px;
+      font-family: var(--font-script);
+      font-size: 1.75rem;
+      color: var(--tomato-red);
+      transform: rotate(-14deg);
+      pointer-events: none;
+    }
+
+    .cake-wrapper {
+      position: relative;
+      cursor: pointer;
+      padding-top: 38px;
+      user-select: none;
+    }
+
+    .candles-row {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 14px;
+      z-index: 4;
+    }
+
+    .candle {
+      position: relative;
+      width: 10px;
+      height: 34px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #fff,
+        #fff 4px,
+        var(--hot-pink) 4px,
+        var(--hot-pink) 8px
+      );
+      border-radius: 3px;
+      border: 1.5px solid var(--deep-red);
+    }
+
+    .flame {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 18px;
+      background: radial-gradient(circle at 50% 70%, #fff7ae 15%, #ffbe0b 55%, #fb5607 95%);
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      box-shadow: 0 0 10px #ffbe0b, 0 0 18px #fb5607;
+      animation: flicker 0.35s infinite alternate ease-in-out;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .candle.blown-out .flame {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.1);
+    }
+
+    .candle.blown-out::after {
+      content: '💨';
+      position: absolute;
+      top: -20px;
+      left: -4px;
+      font-size: 14px;
+      animation: smokeRise 1s forwards;
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1) rotate(-3deg); }
+      100% { transform: translateX(-50%) scale(1.08, 0.94) rotate(3deg); }
+    }
+
+    @keyframes smokeRise {
+      0% { opacity: 0.9; transform: translateY(0) scale(0.7); }
+      100% { opacity: 0; transform: translateY(-18px) scale(1.2); }
+    }
+
+    /* Floating Heart Balloons */
+    .balloon-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .floating-balloon {
+      position: absolute;
+      bottom: -60px;
+      font-size: 2.2rem;
+      animation: floatUp 4.5s ease-in forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-115dvh) rotate(20deg); opacity: 0; }
+    }
+
+    /* ==========================================================================
+       SCENE 7: MEMORIES (RANSOM NOTE + FAIRY LIGHTS + CLOTHESLINE)
+       ========================================================================== */
+    .memories-card {
+      max-width: 640px;
+      padding: 20px 14px;
+    }
+
+    .ransom-title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .ransom-letter {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 1.55rem;
+      font-weight: bold;
+      box-shadow: 2px 3px 5px rgba(0,0,0,0.18);
+      border: 1.5px solid rgba(0,0,0,0.15);
+    }
+
+    .ransom-letter:nth-child(odd) {
+      background: var(--tomato-red);
+      color: #fff;
+      font-family: var(--font-display);
+      transform: rotate(-4deg);
+    }
+
+    .ransom-letter:nth-child(even) {
+      background: #fff3d6;
+      color: var(--deep-red);
+      font-family: var(--font-serif);
+      transform: rotate(4deg);
+    }
+
+    .ransom-letter:nth-child(3n) {
+      font-family: var(--font-typewriter);
+      transform: rotate(-2deg);
+    }
+
+    /* Twinkling Fairy Lights */
+    .fairy-lights {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      padding: 6px 10px;
+      border-top: 2px solid #5c3a21;
+      border-radius: 50% 50% 0 0 / 12px 12px 0 0;
+      margin-top: 4px;
+    }
+
+    .bulb {
+      width: 11px;
+      height: 15px;
+      border-radius: 50%;
+      margin-top: -5px;
+      animation: twinkle 1.4s infinite alternate;
+    }
+
+    .bulb:nth-child(odd) {
+      background: #ffbe0b;
+      box-shadow: 0 0 10px #ffbe0b;
+    }
+
+    .bulb:nth-child(even) {
+      background: #ff4d6d;
+      box-shadow: 0 0 10px #ff4d6d;
+      animation-delay: 0.7s;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Clothesline & Gingham Polaroids */
+    .clothesline-wrap {
+      position: relative;
+      width: 100%;
+      margin: 12px 0 8px;
+      padding-top: 12px;
+      border-top: 2.5px dashed #8d5b4c;
+    }
+
+    .polaroids-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .clothespin-polaroid {
+      position: relative;
+      width: 102px;
+      padding: 7px 7px 18px;
+      /* Gingham Polaroid Frame */
+      background-color: #fff;
+      background-image: 
+        linear-gradient(90deg, rgba(230, 57, 70, 0.2) 50%, transparent 50%),
+        linear-gradient(rgba(230, 57, 70, 0.2) 50%, transparent 50%);
+      background-size: 14px 14px;
+      border: 2px solid var(--tomato-red);
+      border-radius: 6px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.14);
+      cursor: pointer;
+      transform-origin: top center;
+      transition: transform 0.25s ease;
+    }
+
+    .clothespin-polaroid:nth-child(odd) { transform: rotate(-3deg); }
+    .clothespin-polaroid:nth-child(even) { transform: rotate(3deg); }
+
+    .clothespin-polaroid:hover {
+      animation: swingPhoto 0.9s ease-in-out infinite alternate;
+      z-index: 5;
+    }
+
+    /* Wooden Clothespin */
+    .clothespin-polaroid::before {
+      content: '';
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 20px;
+      background: #d4a373;
+      border: 1.5px solid #7f5539;
+      border-radius: 2px;
+    }
+
+    .clothespin-polaroid img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      background: #fff;
+      border: 1px solid #fff;
+      display: block;
+    }
+
+    @keyframes swingPhoto {
+      0% { transform: rotate(-6deg) scale(1.05); }
+      100% { transform: rotate(6deg) scale(1.05); }
+    }
+
+    .stickers-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 4px 14px 0;
+      font-size: 1.6rem;
+    }
+
+    /* Lightbox Image */
+    #lightbox-img {
+      width: 100%;
+      max-height: 60dvh;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 4px solid #fff;
+      background: #ffe5ec;
+    }
+
+    /* ==========================================================================
+       SCENE 8: TYPEWRITER LETTER WITH GINGHAM EDGE
+       ========================================================================== */
+    .letter-paper {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      max-height: 84dvh;
+      background: #fffef9;
+      /* Gingham Left & Right Edge */
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-image: repeating-linear-gradient(
+        0deg,
+        rgba(230, 57, 70, 0.35) 0,
+        rgba(230, 57, 70, 0.35) 14px,
+        #fff 14px,
+        #fff 28px
+      ) 16;
+      border-top: 3px solid var(--tomato-red);
+      border-bottom: 3px solid var(--tomato-red);
+      border-radius: 14px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .letter-scroll {
+      width: 100%;
+      overflow-y: auto;
+      max-height: 55dvh;
+      text-align: left;
+      padding: 8px 6px;
+      font-family: var(--font-typewriter);
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: #2b1d1d;
+      white-space: pre-wrap;
+      /* Subtle lined paper effect */
+      background-image: linear-gradient(transparent 95%, rgba(230, 57, 70, 0.14) 95%);
+      background-size: 100% 1.65rem;
+    }
+
+    /* ==========================================================================
+       SCENE 9: FINAL WISH & REPLAY
+       ========================================================================== */
+    .final-wish-text {
+      font-family: var(--font-hand);
+      font-size: 1.6rem;
+      line-height: 1.4;
+      color: var(--ink-color);
+      min-height: 90px;
+      margin: 12px 0;
+    }
+
+    .final-hbd-banner {
+      font-family: var(--font-script);
+      font-size: 3.1rem;
+      color: var(--tomato-red);
+      margin: 8px 0 16px;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .final-hbd-banner.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ==========================================================================
+       MUSIC TOGGLE FLOATING BUTTON
+       ========================================================================== */
+    .music-toggle {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 200;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--cream-card);
+      border: 3px solid var(--tomato-red);
+      color: var(--tomato-red);
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      transition: transform 0.2s;
+    }
+
+    .music-toggle:hover {
+      transform: scale(1.08);
+    }
+
+    /* ==========================================================================
+       ACCESSIBILITY: REDUCED MOTION
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ==========================================================================
+       RESPONSIVE TWEAKS FOR SMALL PHONES
+       ========================================================================== */
+    @media (max-width: 400px) {
+      .arc-text { font-size: 24px; }
+      .hbd-script { font-size: 3.2rem; }
+      .clothespin-polaroid { width: 88px; }
+      .clothespin-polaroid img { height: 70px; }
+      .pill-btn { padding: 10px 22px; font-size: 1.1rem; }
+    }
+    #scene-1 .cute-char {
+  display: block;
+  width: 155px;
+  max-width: 38vw;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 20px;
+  margin: 14px auto 12px auto;
+}
+#scene-2 .angry-char {
+  display: block;
+  width: 150px;
+  max-width: 38vw;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 14px auto 12px auto;
+}
+#scene-3 .bet-char {
+  display: block;
+  width: 150px;
+  max-width: 38vw;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 14px auto 12px auto;
+}
+  </style>
+</head>
+<body>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Heart Balloons Layer -->
+  <div id="balloon-container" class="balloon-container"></div>
+
+  <!-- Music Toggle Button (Muted by default) -->
+  <button id="music-btn" class="music-toggle" aria-label="Toggle Background Music" title="Toggle Music">
+    🔇
+  </button>
+
+  <main id="app">
+
+    <!-- ======================================================================
+         SCENE 1: INVITATION
+         ====================================================================== -->
+    <section id="scene-1" class="scene active" aria-label="Invitation">
+      <div class="paper-card">
+        <svg class="arc-svg" viewBox="0 0 360 85">
+          <defs>
+            <path id="arc-1" d="M 20,78 Q 180,10 340,78" fill="none" />
+          </defs>
+          <text class="arc-text" style="font-size: 20px;">
+            <textPath href="#arc-1" startOffset="50%" text-anchor="middle">
+             I have made something for you
+            </textPath>
+        </text>
+
+        <!-- Swap this box with your cute character image! -->
+        
+          <div class="emoji-art">🧸💌</div>
+          <img src="cute.gif" class="cute-char" alt="Character">
+        
+
+        <p class="subtitle">Do you wanna see it?</p>
+
+        <div class="btn-row">
+          <button id="btn-yes-1" class="pill-btn">YES</button>
+          <button id="btn-no-1" class="pill-btn secondary">NO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 2: REJECTION
+         ====================================================================== -->
+    <section id="scene-2" class="scene" aria-label="Rejection">
+      <div class="paper-card">
+        <svg class="arc-svg" viewBox="0 0 360 85">
+          <defs>
+            <path id="arc-2" d="M 20,80 Q 180,8 340,80" fill="none" />
+          </defs>
+          <text class="arc-text arc-text-angry">
+            <textPath href="#arc-2" startOffset="50%" text-anchor="middle">
+              HOWAAA ENTAA 3ABIT??
+            </textPath>
+          </text>
+       
+        <!-- Swap this box with an angry/dramatic character<div class="cha image! -->
+        
+          <img src="Angry.gif" class="angry-char" alt="Character">
+        <p class="subtitle">Walllahhyy??! try that againnnn  </p>
+
+        <div class="btn-row">
+          <button id="btn-try-again" class="pill-btn">TRY AGAIN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 3: EXCITEMENT
+         ====================================================================== -->
+    <section id="scene-3" class="scene" aria-label="Excitement">
+      <div class="paper-card">
+        <svg class="arc-svg" viewBox="0 0 360 85">
+          <defs>
+            <path id="arc-3" d="M 20,78 Q 180,10 340,78" fill="none" />
+          </defs>
+          <text class="arc-text">
+            <textPath href="#arc-3" startOffset="50%" text-anchor="middle">
+               aywaaa keddaa
+            </textPath>
+          </text>
+        </svg>
+
+        <!-- Swap this box with an excited jumping character image! -->
+          <div class="emoji-art">🥳✨</div>
+         <img src="bet.gif" class="bet-char" alt="Character">
+
+        <p class="subtitle"> Are you really excited?</p>
+
+        <div class="btn-row">
+          <button class="pill-btn btn-excited-yes">YES</button>
+          <button class="pill-btn btn-excited-yes">YES</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 4: GIFT PICKER
+         ====================================================================== -->
+    <section id="scene-4" class="scene" aria-label="Gift Picker">
+      <div class="paper-card">
+        <svg class="arc-svg" viewBox="0 0 360 85">
+          <defs>
+            <path id="arc-4" d="M 15,80 Q 180,10 345,80" fill="none" />
+          </defs>
+          <text class="arc-text" style="font-size: 20px;">
+            <textPath href="#arc-4" startOffset="50%" text-anchor="middle">
+             Each gift has something for you
+            </textPath>
+          </text>
+        </svg>
+
+        <div class="gifts-grid">
+          <!-- Gift 1 -->
+          <button class="gift-box-btn" data-gift="0" aria-label="Open Gift 1">
+            <svg width="86" height="92" viewBox="0 0 100 110">
+              <!-- Box Base -->
+              <rect x="16" y="45" width="68" height="55" rx="8" fill="#ffb3c1" stroke="#b5172c" stroke-width="3.5"/>
+              <rect x="43" y="45" width="14" height="55" fill="#e63946"/>
+              <!-- Box Lid & Bow -->
+              <g class="gift-lid">
+                <rect x="10" y="30" width="80" height="17" rx="5" fill="#ff8fa3" stroke="#b5172c" stroke-width="3.5"/>
+                <rect x="43" y="30" width="14" height="17" fill="#e63946"/>
+                <path d="M50 30 C32 10, 18 22, 48 30 C68 10, 82 22, 52 30" fill="#e63946" stroke="#780000" stroke-width="2.5"/>
+              </g>
+            </svg>
+          </button>
+
+          <!-- Gift 2 -->
+          <button class="gift-box-btn" data-gift="1" aria-label="Open Gift 2">
+            <svg width="86" height="92" viewBox="0 0 100 110">
+              <rect x="16" y="45" width="68" height="55" rx="8" fill="#ffc2d1" stroke="#b5172c" stroke-width="3.5"/>
+              <rect x="43" y="45" width="14" height="55" fill="#e63946"/>
+              <g class="gift-lid">
+                <rect x="10" y="30" width="80" height="17" rx="5" fill="#ff8fa3" stroke="#b5172c" stroke-width="3.5"/>
+                <rect x="43" y="30" width="14" height="17" fill="#e63946"/>
+                <path d="M50 30 C32 10, 18 22, 48 30 C68 10, 82 22, 52 30" fill="#e63946" stroke="#780000" stroke-width="2.5"/>
+              </g>
+            </svg>
+          </button>
+
+          <!-- Gift 3 -->
+          <button class="gift-box-btn" data-gift="2" aria-label="Open Gift 3">
+            <svg width="86" height="92" viewBox="0 0 100 110">
+              <rect x="16" y="45" width="68" height="55" rx="8" fill="#ffb3c1" stroke="#b5172c" stroke-width="3.5"/>
+              <rect x="43" y="45" width="14" height="55" fill="#e63946"/>
+              <g class="gift-lid">
+                <rect x="10" y="30" width="80" height="17" rx="5" fill="#ff8fa3" stroke="#b5172c" stroke-width="3.5"/>
+                <rect x="43" y="30" width="14" height="17" fill="#e63946"/>
+                <path d="M50 30 C32 10, 18 22, 48 30 C68 10, 82 22, 52 30" fill="#e63946" stroke="#780000" stroke-width="2.5"/>
+              </g>
+            </svg>
+          </button>
+        </div>
+
+        <p class="subtitle" style="font-family: var(--font-display); color: var(--tomato-red); letter-spacing: 1px;">
+          CLICK ON THE GIFTS
+        </p>
+
+        <button id="btn-next-4" class="next-arrow-btn hidden" aria-label="Next Scene">&gt;</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 5: HAPPY BIRTHDAY POSTER
+         ====================================================================== -->
+    <section id="scene-5" class="scene" aria-label="Happy Birthday">
+      <div class="paper-card hbd-card">
+        <!-- Decorative Corner Orange Blobs -->
+        <div class="orange-blob blob-tl"></div>
+        <div class="orange-blob blob-br"></div>
+
+        <div class="hbd-content">
+          <!-- Left Side: Text & Ribbon Name -->
+          <div class="hbd-left">
+            <div class="hbd-serif">HAPPY <span>✦</span></div>
+            <div class="hbd-script">Birthday</div>
+            <p class="hbd-wish-sub">
+              Happy birthday! Wishing you a little bit of happiness, love, laughter, and joy today &amp; always.
+            </p>
+
+            <!-- Red Ribbon Banner with Recipient Name -->
+            <div id="hbd-ribbon-name" class="ribbon-banner">Sweetheart</div>
+
+            <!-- Decorative Sparkle Bottom-Left -->
+            <div style="font-size: 1.5rem; color: var(--orange-accent); margin-top: 6px;">
+              ✦ ✧
+            </div>
+          </div>
+
+          <!-- Right Side: Red Polaroid Frame + Paperclip + Click Me Heart -->
+          <div class="hbd-right">
+            <div class="polaroid-hero">
+              <svg class="paperclip-svg" viewBox="0 0 30 60" fill="none" stroke="#5c636a" stroke-width="3.2" stroke-linecap="round">
+                <path d="M10 15 V45 A7 7 0 0 0 24 45 V12 A10 10 0 0 0 4 12 V42" />
+              </svg>
+              <img id="hero-photo" src="" alt="Birthday Star">
+              <!-- Corner Cute Sticker -->
+              <div class="hbd-sticker-corner">🧸🎶</div>
+            </div>
+
+            <!-- Heart CLICK ME Button -->
+            <button id="btn-heart-5" class="heart-btn" aria-label="Click Me to Continue">
+              <svg width="74" height="68" viewBox="0 0 100 90">
+                <path d="M50 85 C50 85 8 56 8 28 C8 14 19 5 31 5 C40 5 47 10 50 17 C53 10 60 5 69 5 C81 5 92 14 92 28 C92 56 50 85 50 85 Z"
+                      fill="#e63946" stroke="#780000" stroke-width="4"/>
+              </svg>
+              <span>CLICK ME</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 6: MAKE A WISH
+         ====================================================================== -->
+    <section id="scene-6" class="scene" aria-label="Make a Wish">
+      <div class="paper-card">
+        <svg class="arc-svg" viewBox="0 0 360 80">
+          <defs>
+            <path id="arc-6" d="M 20,75 Q 180,10 340,75" fill="none" />
+          </defs>
+          <text class="arc-text">
+            <textPath href="#arc-6" startOffset="50%" text-anchor="middle">
+              MAKE A WISH
+            </textPath>
+          </text>
+        </svg>
+
+        <div class="cake-stage">
+          <span class="doodle-love">HOOFF</span>
+
+          <!-- Interactive Cake with 5 Flickering Candles -->
+          <div id="cake-trigger" class="cake-wrapper" role="button" tabindex="0" aria-label="Click to blow out candles">
+            <div class="candles-row" id="candles-row">
+              <div class="candle"><div class="flame"></div></div>
+              <div class="candle"><div class="flame"></div></div>
+              <div class="candle"><div class="flame"></div></div>
+              <div class="candle"><div class="flame"></div></div>
+              <div class="candle"><div class="flame"></div></div>
+            </div>
+
+            <!-- Two-Tier Birthday Cake SVG -->
+            <svg width="210" height="145" viewBox="0 0 220 150">
+              <!-- Cake Plate -->
+              <ellipse cx="110" cy="138" rx="98" ry="10" fill="#ffd6e0" stroke="#b5172c" stroke-width="3"/>
+              <!-- Bottom Tier -->
+              <rect x="35" y="75" width="150" height="60" rx="12" fill="#ff8fa3" stroke="#b5172c" stroke-width="3.5"/>
+              <!-- Bottom Frosting Drip -->
+              <path d="M35 84 Q50 98 65 84 Q80 98 95 84 Q110 98 125 84 Q140 98 155 84 Q170 98 185 84 L185 75 L35 75 Z" fill="#fffdf7"/>
+              <!-- Top Tier -->
+              <rect x="58" y="25" width="104" height="50" rx="10" fill="#ffb3c1" stroke="#b5172c" stroke-width="3.5"/>
+              <!-- Top Frosting Drip -->
+              <path d="M58 34 Q71 46 84 34 Q97 46 110 34 Q123 46 136 34 Q149 46 162 34 L162 25 L58 25 Z" fill="#fffdf7"/>
+              <!-- Cherries / Sprinkles -->
+              <circle cx="80" cy="112" r="5" fill="#e63946"/>
+              <circle cx="110" cy="115" r="5" fill="#e63946"/>
+              <circle cx="140" cy="112" r="5" fill="#e63946"/>
+              <circle cx="92" cy="56" r="4" fill="#e63946"/>
+              <circle cx="128" cy="56" r="4" fill="#e63946"/>
+            </svg>
+          </div>
+        </div>
+
+        <p id="wish-hint" class="subtitle" style="margin: 4px 0 8px;">
+          Tap the candles to blow them out! 🌬️
+        </p>
+
+        <!-- Heart CLICK ME Button -->
+        <button id="btn-heart-6" class="heart-btn" aria-label="Continue to Memories">
+          <svg width="74" height="68" viewBox="0 0 100 90">
+            <path d="M50 85 C50 85 8 56 8 28 C8 14 19 5 31 5 C40 5 47 10 50 17 C53 10 60 5 69 5 C81 5 92 14 92 28 C92 56 50 85 50 85 Z"
+                  fill="#e63946" stroke="#780000" stroke-width="4"/>
+          </svg>
+          <span>CLICK ME</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 7: MEMORIES GALLERY
+         ====================================================================== -->
+    <section id="scene-7" class="scene" aria-label="Memories">
+      <div class="paper-card memories-card">
+        <!-- Ransom-note Style Title -->
+        <div class="ransom-title" aria-label="MEMORIES">
+          <span class="ransom-letter">M</span>
+          <span class="ransom-letter">E</span>
+          <span class="ransom-letter">M</span>
+          <span class="ransom-letter">O</span>
+          <span class="ransom-letter">R</span>
+          <span class="ransom-letter">I</span>
+          <span class="ransom-letter">E</span>
+          <span class="ransom-letter">S</span>
+        </div>
+
+        <!-- String of Twinkling Fairy Lights -->
+        <div class="fairy-lights" aria-hidden="true">
+          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        </div>
+
+        <!-- Clothesline with 5 Clothespinned Polaroids -->
+        <div class="clothesline-wrap">
+          <div id="memories-grid" class="polaroids-grid"></div>
+        </div>
+
+        <!-- Stickers & Next Arrow -->
+        <div class="stickers-bar">
+          <span>🎀🌸</span>
+          <button id="btn-next-7" class="next-arrow-btn" style="margin-top: 0;" aria-label="Next Scene">&gt;</button>
+          <span>📸🎀</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 8: TYPEWRITER LETTER
+         ====================================================================== -->
+    <section id="scene-8" class="scene" aria-label="Birthday Letter">
+      <div class="letter-paper">
+        <div style="font-family: var(--font-script); font-size: 2.2rem; color: var(--tomato-red); margin-bottom: 6px;">
+          A Little Note For You 💌
+        </div>
+        <div id="letter-content" class="letter-scroll"></div>
+        <button id="btn-next-8" class="next-arrow-btn" aria-label="Final Scene">&gt;</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCENE 9: FINAL WISH & REPLAY
+         ====================================================================== -->
+    <section id="scene-9" class="scene" aria-label="Final Surprise">
+      <div class="paper-card">
+        <div style="font-size: 2.4rem; margin-bottom: 4px;">🎂💖🎈</div>
+        <p id="final-wish-box" class="final-wish-text"></p>
+        <div id="final-hbd-banner" class="final-hbd-banner"></div>
+        <button id="btn-replay" class="pill-btn">Replay ↺</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       POPUP MODAL FOR GIFT MESSAGES & PHOTO LIGHTBOX
+       ======================================================================== -->
+  <div id="popup-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="modal-body"></div>
+      <button id="modal-close-btn" class="pill-btn" style="margin-top: 14px; padding: 8px 24px; font-size: 1.05rem;">
+        Close ♡
+      </button>
+    </div>
+  </div>
+
+  <!-- Optional Background Audio Element -->
+  <audio id="bg-music" loop preload="auto"></audio>
+
+  <script>
+    /* ========================================================================
+       1. EDITABLE CONFIGURATION (CUSTOMIZE EVERYTHING HERE!)
+       ======================================================================== */
+    const CONFIG = {
+      // Name shown on the ribbon banner and final screen
+      recipientName: " dooommmyyy",
+
+      // Array of 6 image URLs:
+      // - photos[0] is featured on the Happy Birthday card (Scene 5)
+      // - photos[1] to photos[5] hang on the Memories clothesline (Scene 7)
+      // Leave strings empty "" to automatically display cute placeholder frames!
+      photos: [
+        "aa.jpg", // Photo 1 (Main Birthday Polaroid)
+        "bb.jpg", // Photo 2 (Memory 1)
+        "cc.jpg", // Photo 3 (Memory 2)
+        "dd.jpg", // Photo 4 (Memory 3)
+        "ff.jpg", // Photo 5 (Memory 4)
+        "gg.jpg"  // Photo 6 (Memory 5)
+      ],
+      memoryCaptions: [
+       "86🤭",
+       "reminds me of you every time❤",
+       "💕",
+       "the worssstt daaayy",
+       "kont 3ayzah bln3na3😞"
+      ],
+
+        // Three surprise messages revealed when clicking the 3 gift boxes (Scene 4)
+      giftMessages:[
+        "🎁 : A voucher for unlimited  kisses(just for your birthday🤨)",
+        "✨ : Thank you for bringing so much laughter, warmth, and sunshine into my life every single day.",
+        "💖 : choose something and i will do it for you🤩(من غير قلة ادب هعجنكك)"
+      ],
+
+      // Handwritten-style typewriter letter (Scene 8)
+      letterText: `Dear Dody,\n\n I wanted to make something little and special just to remind you how deeply appreciated and loved you are.\n\nEvery memory we share is one of my favorite stories, and I feel so lucky to celebrate another year of your kindness, your smile, and your wonderful heart.\n\nMay this new chapter bring you endless reasons to laugh, dreams coming true, and all the happiness you deserve.\n\nWith all my love,\n Fuck you🥳♥`,
+      // Final typed message (automatically starts with "May all") (Scene 9)
+      finalWish: "May all your wishes come true today and always, and may every day ahead be filled with love and sweet surprises , you will always be my fav dody❤ ",
+
+      // Optional MP3 URL for background music (leave empty "" if not using)
+      musicUrl: "nnn.mp3"
+    };
+
+    /* ========================================================================
+       2. HELPER: SVG PLACEHOLDER GENERATOR FOR EMPTY PHOTO SLOTS
+       ======================================================================== */
+     function getPhotoSrc(url, label) {
+      if (url && url.trim() !== "") return url;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+        <rect width="300" height="300" fill="#ffe5ec"/>
+        <circle cx="150" cy="125" r="46" fill="#ffb3c1"/>
+        <text x="150" y="138" font-size="42" text-anchor="middle">📸</text>
+        <text x="150" y="205" font-family="sans-serif" font-size="18" font-weight="bold" fill="#b5172c" text-anchor="middle">${label}</text>
+        <text x="150" y="230" font-family="sans-serif" font-size="13" fill="#e63946" text-anchor="middle">Add URL in CONFIG</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    /* ========================================================================
+       3. LIGHTWEIGHT CANVAS CONFETTI ENGINE
+       ======================================================================== */
+    const Confetti = (() => {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let animId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function launch(count = 95) {
+        const colors = ["#e63946", "#ff4d6d", "#ffb3c1", "#f77f00", "#ffbe0b", "#ffffff"];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * 0.45,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 12 - 4,
+            size: Math.random() * 8 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 12,
+            gravity: 0.32 + Math.random() * 0.15
+          });
+        }
+        if (!animId) loop();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.rot += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+
+        particles = particles.filter((p) => p.y < canvas.height + 30);
+        if (particles.length > 0) {
+          animId = requestAnimationFrame(loop);
+        } else {
+          animId = null;
+        }
+      }
+
+      return { launch };
+    })();
+
+    /* ========================================================================
+       4. FLOATING HEART BALLOONS HELPER
+       ======================================================================== */
+    function spawnHeartBalloons(count = 14) {
+      const container = document.getElementById("balloon-container");
+      const icons = ["❤️", "💖", "🎈", "💕", "💗"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "floating-balloon";
+        el.textContent = icons[i % icons.length];
+        el.style.left = Math.random() * 90 + 5 + "vw";
+        el.style.animationDelay = Math.random() * 1.2 + "s";
+        el.style.fontSize = 1.6 + Math.random() * 1.2 + "rem";
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 5800);
+      }
+    }
+
+    /* ========================================================================
+       5. POPUP MODAL & LIGHTBOX CONTROLLER
+       ======================================================================== */
+    const modal = document.getElementById("popup-modal");
+    const modalBody = document.getElementById("modal-body");
+    const modalCloseBtn = document.getElementById("modal-close-btn");
+
+    function openModal(htmlContent) {
+      modalBody.innerHTML = htmlContent;
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    modalCloseBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    /* ========================================================================
+       6. SCENE MANAGER & INTERACTIVE LOGIC
+       ======================================================================== */
+    let currentScene = 1;
+    let activeTimers = [];
+
+    function clearTimers() {
+      activeTimers.forEach((id) => clearTimeout(id));
+      activeTimers = [];
+    }
+
+    function goToScene(num) {
+      clearTimers();
+      document.querySelectorAll(".scene").forEach((sec) => sec.classList.remove("active"));
+      const target = document.getElementById(`scene-${num}`);
+      if (target) {
+        target.classList.add("active");
+        currentScene = num;
+        onSceneEnter(num);
+      }
+    }
+
+    function onSceneEnter(num) {
+      if (num === 5) {
+        Confetti.launch(70);
+      }
+      if (num === 8) {
+        startLetterTypewriter();
+      }
+      if (num === 9) {
+        startFinalSequence();
+      }
+    }
+
+    /* --- Scene 1: Invitation & Dodging/Shrinking NO Button --- */
+    const btnYes1 = document.getElementById("btn-yes-1");
+    const btnNo1 = document.getElementById("btn-no-1");
+    let noDodgeCount = 0;
+
+    btnYes1.addEventListener("click", () => goToScene(3));
+
+    function dodgeNoButton() {
+      noDodgeCount++;
+      if (noDodgeCount <= 4) {
+        const offsetX = (Math.random() - 0.5) * 140;
+        const offsetY = (Math.random() - 0.5) * 90;
+        const scale = Math.max(0.55, 1 - noDodgeCount * 0.11);
+        btnNo1.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+      }
+    }
+
+    btnNo1.addEventListener("mouseenter", dodgeNoButton);
+    btnNo1.addEventListener("click", () => {
+      // Goes to Scene 2 (Rejection) when successfully clicked
+      btnNo1.style.transform = "translate(0, 0) scale(1)";
+      noDodgeCount = 0;
+      goToScene(2);
+    });
+
+    /* --- Scene 2: Rejection --- */
+    document.getElementById("btn-try-again").addEventListener("click", () => goToScene(1));
+
+    /* --- Scene 3: Excitement (Both YES buttons go to Scene 4) --- */
+    document.querySelectorAll(".btn-excited-yes").forEach((btn) => {
+      btn.addEventListener("click", () => goToScene(4));
+    });
+
+    /* --- Scene 4: Gift Picker --- */
+    const openedGifts = new Set();
+    const giftButtons = document.querySelectorAll(".gift-box-btn");
+    const btnNext4 = document.getElementById("btn-next-4");
+
+    giftButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.gift);
+        btn.classList.add("opened");
+        openedGifts.add(idx);
+
+        openModal(`
+          <div style="font-size: 2.5rem;">🎀</div>
+          <p>${CONFIG.giftMessages[idx] || "You found a sweet surprise!"}</p>
+        `);
+
+        if (openedGifts.size === 3) {
+          btnNext4.classList.remove("hidden");
+        }
+      });
+    });
+
+    btnNext4.addEventListener("click", () => goToScene(5));
+
+    /* --- Scene 5: Happy Birthday Poster --- */
+    document.getElementById("hbd-ribbon-name").textContent = CONFIG.recipientName;
+    const heroPhotoEl = document.getElementById("hero-photo");
+    heroPhotoEl.src = getPhotoSrc(CONFIG.photos[0], "Photo 1");
+    heroPhotoEl.onerror = () => { heroPhotoEl.src = getPhotoSrc("", "Photo 1"); };
+
+    document.getElementById("btn-heart-5").addEventListener("click", () => goToScene(6));
+
+    /* --- Scene 6: Make a Wish & Blow Out Candles --- */
+    const cakeTrigger = document.getElementById("cake-trigger");
+    const candles = document.querySelectorAll(".candle");
+    const wishHint = document.getElementById("wish-hint");
+    let candlesBlown = false;
+
+    function blowOutCandles() {
+      if (candlesBlown) return;
+      candlesBlown = true;
+      candles.forEach((c, i) => {
+        setTimeout(() => c.classList.add("blown-out"), i * 90);
+      });
+      wishHint.textContent = "Yay!! Your wish is on its way to the stars ✨";
+      Confetti.launch(120);
+      spawnHeartBalloons(16);
+    }
+
+    cakeTrigger.addEventListener("click", blowOutCandles);
+    cakeTrigger.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") blowOutCandles();
+    });
+
+    document.getElementById("btn-heart-6").addEventListener("click", () => goToScene(7));
+
+    /* --- Scene 7: Memories Clothesline & Lightbox --- */
+    const memoriesGrid = document.getElementById("memories-grid");
+    for (let i = 1; i <= 5; i++) {
+      const card = document.createElement("div");
+      card.className = "clothespin-polaroid";
+      const src = getPhotoSrc(CONFIG.photos[i], `Memory #${i}`);
+      card.innerHTML = `<img src="${src}" alt="Memory ${i}">`;
+      const img = card.querySelector("img");
+      img.onerror = () => { img.src = getPhotoSrc("", `Memory #${i}`); };
+
+      card.addEventListener("click", () => {
+        openModal(`
+          <img id="lightbox-img" src="${img.src}" alt="Memory ${i}">
+          <p style="margin: 10px 0 0; font-size: 1.2rem;">${CONFIG.memoryCaptions[i - 1] || ""}</p>
+        `);
+      });
+
+      memoriesGrid.appendChild(card);
+    }
+
+    document.getElementById("btn-next-7").addEventListener("click", () => goToScene(8));
+
+    /* --- Scene 8: Letter Typewriter Effect --- */
+    const letterContentEl = document.getElementById("letter-content");
+    function startLetterTypewriter() {
+      letterContentEl.textContent = "";
+      const text = CONFIG.letterText;
+      let i = 0;
+      function typeChar() {
+        if (i < text.length) {
+          letterContentEl.textContent += text.charAt(i);
+          letterContentEl.scrollTop = letterContentEl.scrollHeight;
+          i++;
+          activeTimers.push(setTimeout(typeChar, 26));
+        }
+      }
+      typeChar();
+    }
+
+    document.getElementById("btn-next-8").addEventListener("click", () => goToScene(9));
+
+    /* --- Scene 9: Final Wish & Replay --- */
+    const finalWishBox = document.getElementById("final-wish-box");
+    const finalHbdBanner = document.getElementById("final-hbd-banner");
+
+    function startFinalSequence() {
+      finalWishBox.textContent = "";
+      finalHbdBanner.classList.remove("visible");
+      finalHbdBanner.textContent = `Happy Birthday, ${CONFIG.recipientName}!`;
+
+      // Ensure finalWish begins with "May all"
+      let wish = CONFIG.finalWish.trim();
+      if (!wish.toLowerCase().startsWith("may all")) {
+        wish = "May all " + wish;
+      }
+
+      let i = 0;
+      function typeWish() {
+        if (i < wish.length) {
+          finalWishBox.textContent += wish.charAt(i);
+          i++;
+          activeTimers.push(setTimeout(typeWish, 32));
+        } else {
+          finalHbdBanner.classList.add("visible");
+          Confetti.launch(140);
+          spawnHeartBalloons(12);
+        }
+      }
+      typeWish();
+    }
+
+    /* --- Reset & Replay Everything --- */
+    document.getElementById("btn-replay").addEventListener("click", () => {
+      // Reset gifts
+      openedGifts.clear();
+      giftButtons.forEach((b) => b.classList.remove("opened"));
+      btnNext4.classList.add("hidden");
+
+      // Reset candles
+      candlesBlown = false;
+      candles.forEach((c) => c.classList.remove("blown-out"));
+      wishHint.textContent = "Tap the candles to blow them out! 🌬️";
+
+      // Reset NO button
+      noDodgeCount = 0;
+      btnNo1.style.transform = "translate(0, 0) scale(1)";
+
+      goToScene(1);
+    });
+
+    /* ========================================================================
+       7. MUSIC TOGGLE (MUTED BY DEFAULT)
+       ======================================================================== */
+    const musicBtn = document.getElementById("music-btn");
+    const bgMusic = document.getElementById("bg-music");
+    let isPlaying = false;
+
+   if (CONFIG.musicUrl && CONFIG.musicUrl.trim() !== "") {
+  bgMusic.src = CONFIG.musicUrl;
+
+  const startMusic = () => {
+    bgMusic.play().then(() => {
+      musicBtn.textContent = "🔊";
+      isPlaying = true;
+    }).catch(() => {});
+  };
+
+  startMusic();
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target !== musicBtn && !isPlaying) startMusic();
+  }, { once: true });
+}
+
+    musicBtn.addEventListener("click", () => {
+      if (!CONFIG.musicUrl || CONFIG.musicUrl.trim() === "") {
+        openModal(`
+          <div style="font-size: 2rem;">🎵</div>
+          <p>No music URL added yet! Paste an MP3 link into <strong>CONFIG.musicUrl</strong> at the top of the file to enable background music.</p>
+        `);
+        return;
+      }
+
+      if (isPlaying) {
+        bgMusic.pause();
+        musicBtn.textContent = "🔇";
+        isPlaying = false;
+      } else {
+        bgMusic.play().then(() => {
+          musicBtn.textContent = "🔊";
+          isPlaying = true;
+        }).catch(() => {
+          musicBtn.textContent = "🔇";
+        });
+      }
+    });
+  </script>
+</body>
+</html>
